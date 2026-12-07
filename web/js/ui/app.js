@@ -108,6 +108,9 @@ export async function bootApp() {
   const catalogCodes = new Set(languages.map((l) => l.code));
 
   const prefs = loadPrefs();
+  const fontSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById('font-face'));
+  const themeBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-theme'));
+  bindAppearance(prefs, fontSelect, themeBtn, () => savePrefs());
   const urlState = parseUrlState(location.search, catalogCodes);
 
   const wantAuto =
@@ -771,6 +774,8 @@ export async function bootApp() {
           from: els.from.value === AUTO_VALUE ? resolvedFrom : els.from.value,
           to: els.to.value,
           autoDetect: els.from.value === AUTO_VALUE,
+          font: document.documentElement.dataset.font || 'literata',
+          theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
         }),
       );
     } catch {
@@ -1096,7 +1101,65 @@ function fillLanguageSelect(select, languages, selected, withAuto) {
 }
 
 /**
- * @returns {{from?: string, to?: string, autoDetect?: boolean}}
+ * @param {{font?: string, theme?: string}} prefs
+ * @param {HTMLSelectElement | null} fontSelect
+ * @param {HTMLButtonElement | null} themeBtn
+ * @param {() => void} persist
+ */
+function bindAppearance(prefs, fontSelect, themeBtn, persist) {
+  const fonts = new Set(['literata', 'public', 'plex']);
+  const savedFont = prefs.font && fonts.has(prefs.font) ? prefs.font : 'literata';
+
+  /**
+   * @param {string} name
+   */
+  function applyFont(name) {
+    const font = fonts.has(name) ? name : 'literata';
+    document.documentElement.dataset.font = font;
+    if (fontSelect) {
+      fontSelect.value = font;
+    }
+  }
+
+  /**
+   * @param {string} theme
+   */
+  function applyTheme(theme) {
+    const dark = theme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', dark ? '#141210' : '#cfc6b8');
+    }
+    if (themeBtn) {
+      themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      themeBtn.setAttribute('aria-label', dark ? 'Switch to light' : 'Switch to dark');
+      const word = themeBtn.querySelector('.theme-word');
+      if (word) {
+        word.textContent = dark ? 'Light' : 'Dark';
+      }
+    }
+  }
+
+  applyFont(savedFont);
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  if (fontSelect) {
+    fontSelect.addEventListener('change', () => {
+      applyFont(fontSelect.value);
+      persist();
+    });
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      persist();
+    });
+  }
+}
+
+/**
+ * @returns {{from?: string, to?: string, autoDetect?: boolean, font?: string, theme?: string}}
  */
 function loadPrefs() {
   try {

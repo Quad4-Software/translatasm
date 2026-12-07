@@ -43,6 +43,9 @@ class LocalBacking extends TranslatorBacking {
    */
   async loadModelRegistery() {
     const response = await fetch(this.registryUrl, { credentials: 'omit' });
+    if (!response.ok) {
+      throw new Error('Language packs are not installed on this server.');
+    }
     const registry = await response.json();
     return Object.entries(registry).map(([key, files]) => {
       const from = typeof files.from === 'string' ? files.from : key.substring(0, 2);

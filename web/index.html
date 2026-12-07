@@ -8,13 +8,35 @@
   <meta name="keywords" content="offline translator, browser translation, Bergamot, Marian NMT, WASM, privacy, on-device translation">
   <meta name="author" content="Quad4 Software">
   <meta name="robots" content="index, follow">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0a0b">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#cfc6b8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="translatasm">
   <link rel="canonical" href="https://translatasm.quad4.io/">
+  <script>
+    (function () {
+      var theme = "light";
+      var font = "literata";
+      try {
+        var raw = localStorage.getItem("translatasm.prefs.v1");
+        var prefs = raw ? JSON.parse(raw) : {};
+        if (prefs.theme === "dark" || prefs.theme === "light") {
+          theme = prefs.theme;
+        } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          theme = "dark";
+        }
+        if (prefs.font === "public" || prefs.font === "plex" || prefs.font === "literata") {
+          font = prefs.font;
+        }
+      } catch (e) {
+        theme = "light";
+      }
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.font = font;
+    })();
+  </script>
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="translatasm">
@@ -64,29 +86,44 @@
   </script>
 </head>
 <body>
-  <a class="source-link" href="https://github.com/Quad4-Software/translatasm" rel="noopener noreferrer" target="_blank">Source</a>
-  <div class="atmosphere" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand-block">
+      <h1 class="brand">translatasm</h1>
+      <p class="lede">Nothing leaves this device.</p>
+    </div>
+    <div class="mast-tools">
+      <label class="font-field">
+        <span>Font</span>
+        <select id="font-face">
+          <option value="literata">Literata</option>
+          <option value="public">Public Sans</option>
+          <option value="plex">Plex Sans</option>
+        </select>
+        <span class="icon icon-chevron" aria-hidden="true"></span>
+      </label>
+      <button type="button" id="btn-theme" class="ghost theme-toggle" aria-pressed="false" aria-label="Switch to dark">
+        <span class="icon icon-theme" aria-hidden="true"></span>
+        <span class="theme-word">Dark</span>
+      </button>
+      <a class="source-link" href="https://github.com/Quad4-Software/translatasm" rel="noopener noreferrer" target="_blank">Source</a>
+    </div>
+  </header>
   <main class="stage">
-    <header class="brand-block">
-      <p class="brand">translatasm</p>
-      <h1 class="headline">Fast offline translation.</h1>
-      <p class="lede">Marian tiny packs via Bergamot WASM. Auto-detect, glossary, files, offline dict. Nothing is uploaded.</p>
-    </header>
-
     <section class="controls" aria-label="Translator">
+      <div class="desk">
       <div class="lang-row">
         <label class="field lang-field">
           <span>From</span>
           <select id="from"></select>
+          <span class="icon icon-chevron" aria-hidden="true"></span>
         </label>
         <button type="button" id="btn-swap" class="ghost swap" title="Swap languages" aria-label="Swap languages">
-          <svg class="swap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M21,9L17,5V8H10V10H17V13M7,11L3,15L7,19V16H14V14H7V11Z"/>
-          </svg>
+          <span class="icon icon-swap" aria-hidden="true"></span>
         </button>
         <label class="field lang-field">
           <span>To</span>
           <select id="to"></select>
+          <span class="icon icon-chevron" aria-hidden="true"></span>
         </label>
       </div>
 
@@ -111,14 +148,10 @@
           <textarea id="target" rows="10" readonly placeholder="Translation appears here"></textarea>
         </label>
       </div>
+      </div>
 
       <div class="cta-row" id="cta-row">
-        <button type="button" id="btn-translate" class="cta primary">
-          <svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.64-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-1.04zM18.5 10h-2L12 22h2l1.12-3h6.26L22.5 22h2l-4.5-12zm-1.53 7l1.53-4.11L20.03 17h-3.06z"/>
-          </svg>
-          Translate
-        </button>
+        <button type="button" id="btn-translate" class="cta primary">Translate</button>
         <button type="button" id="btn-copy" class="cta secondary" disabled>Copy</button>
         <button type="button" id="btn-link" class="cta secondary">Copy link</button>
         <button type="button" id="btn-clear" class="cta secondary" disabled>Clear</button>
